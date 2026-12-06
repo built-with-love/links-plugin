@@ -11,5 +11,12 @@
   "analytics_engine_datasets": [
     { "binding": "CLICKS", "dataset": "links_clicks" }
   ],
-  "observability": { "enabled": false }
+  "observability": { "enabled": false },
+  // Branch builds on Cloudflare run "wrangler preview", which needs this block.
+  // Previews count into their own dataset so test clicks don't mix with real ones.
+  "previews": {
+    "analytics_engine_datasets": [
+      { "binding": "CLICKS", "dataset": "links_clicks_preview" }
+    ]
+  }
 }

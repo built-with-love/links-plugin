@@ -23,7 +23,8 @@ Ask once (*Choices*):
 3. Route 1: push the project to the user's GitHub repo (with their yes). Then walk them through, one step at a time:
    - Cloudflare dashboard, **Workers & Pages → Create application**, **Import a repository**, pick the repo. Leave the build command empty; the deploy command is `npx wrangler deploy`. Deploy.
    Route 2: on their computer, in the project folder: `npx wrangler login`, then `npx wrangler deploy`.
-4. Check the test address Cloudflare gives (`<name>.<account>.workers.dev`): the page loads, and a link click goes through `/go/...` to the right place.
+4. Branch builds: Cloudflare runs `npx wrangler preview` for branches other than `main`. That command needs the `previews` block, which the template `wrangler.jsonc` already has (preview clicks count into `links_clicks_preview`). If a branch build fails with "missing a `previews` block", the project's `wrangler.jsonc` is missing it; copy it from the template.
+5. Check the test address Cloudflare gives (`<name>.<account>.workers.dev`): the page loads, and a link click goes through `/go/...` to the right place.
 
 ## Custom domain (Cloudflare)
 
