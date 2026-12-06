@@ -1,0 +1,15 @@
+{
+  // Cloudflare Worker settings for a links page. Replace NAME with the Worker's name.
+  "name": "NAME",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "analytics_engine_datasets": [
+    { "binding": "CLICKS", "dataset": "links_clicks" }
+  ],
+  "observability": { "enabled": false }
+}

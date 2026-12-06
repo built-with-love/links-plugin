@@ -1,0 +1,12 @@
+{
+  "name": "links",
+  "version": "0.1.0",
+  "description": "Build your own multi-section links page (a self-hosted Linktree alternative) with Claude: your sections and colors, a photo that flips to a QR code, click counts by link and by where visitors came from, and tagged share links. You own the page, the domain and the data.",
+  "author": {
+    "name": "Kevin Segedi",
+    "url": "https://kevinsegedi.com"
+  },
+  "homepage": "https://github.com/built-with-love/links-plugin",
+  "license": "CC-BY-NC-4.0",
+  "keywords": ["links page", "link in bio", "linktree alternative", "qr code", "analytics", "cloudflare"]
+}

@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""Build a links page from links.json.
+
+Usage:
+  python3 build.py links.json [--out site] [--preview]
+
+Writes <out>/index.html, <out>/go.json (click-tracking map) and, if a photo is
+set, <out>/avatar.jpg. --preview writes direct links instead of /go/ links so the
+page works when opened as a local file.
+
+Needs: segno (QR code). Pillow is used only when a photo is set.
+  pip install segno pillow
+"""
+import argparse, html, io, json, os, re, shutil, sys
+
+try:
+    import segno
+except ImportError:
+    sys.exit("segno is missing. Run: pip install segno")
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TEMPLATE = os.path.join(HERE, "..", "references", "template.html")
+
+# ---------- icons (24px stroke icons, plus filled social marks) ----------
+ICONS = {
+    "monitor": '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/>',
+    "linkedin": '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>',
+    "file": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    "book": '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM8 7h7M8 11h5"/>',
+    "code": '<path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/>',
+    "people": '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 11a3 3 0 1 0-1-5.8M21 20a6 6 0 0 0-4-5.6"/>',
+    "mic": '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/>',
+    "list": '<path d="M4 6h16M4 12h16M4 18h10"/>',
+    "camera": '<path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/>',
+    "instagram": '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/>',
+    "chat": '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    "award": '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
+    "link": '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    "calendar": '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    "cart": '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6"/>',
+    "music": '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    "play": '<rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 9l5 3-5 3z"/>',
+    "star": '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+    "home": '<path d="M3 11l9-8 9 8M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    "map": '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    "heart": '<path d="M20.8 6.6a5 5 0 0 0-8.8-2.3 5 5 0 0 0-8.8 2.3c-.6 4.8 8.8 11.4 8.8 11.4s9.4-6.6 8.8-11.4z"/>',
+    "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    "briefcase": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+    "dollar": '<path d="M12 2v20M17 6.5C17 4.6 14.8 3.5 12 3.5S7 4.6 7 6.7c0 4.8 10 2.7 10 7.6 0 2.2-2.2 3.4-5 3.4s-5-1.2-5-3.2"/>',
+}
+SOCIAL = {
+    "linkedin": ("LinkedIn", '<path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/>'),
+    "medium": ("Medium", '<path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zm7.42 0c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/>'),
+    "instagram": ("Instagram", '<path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 0 1-1.38-.9 3.72 3.72 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.12 1.38A5.86 5.86 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.3.79.72 1.46 1.38 2.12.66.66 1.33 1.08 2.12 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.86 5.86 0 0 0 2.12-1.38 5.86 5.86 0 0 0 1.38-2.12c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.86 5.86 0 0 0-1.38-2.12A5.86 5.86 0 0 0 19.86.63C19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z"/>'),
+    "github": ("GitHub", '<path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/>'),
+    "youtube": ("YouTube", '<path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6z"/>'),
+    "x": ("X", '<path d="M18.9 1.2h3.7l-8 9.2L24 22.8h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.2h7.6l5.2 6.9zm-1.3 19.4h2L6.5 3.3H4.3z"/>'),
+    "tiktok": ("TikTok", '<path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.3V2h-3.4v13.7a2.9 2.9 0 1 1-2-2.8V9.4a6.3 6.3 0 1 0 5.4 6.3V8.8a8.2 8.2 0 0 0 4.8 1.5V6.9a4.8 4.8 0 0 1-1-.2z"/>'),
+    "facebook": ("Facebook", '<path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/>'),
+    "threads": ("Threads", '<path d="M17.7 11.1l-.4-.2c-.2-4.2-2.5-6.6-6.4-6.6-2.3 0-4.3 1-5.5 2.8l2.1 1.5c.9-1.3 2.3-1.6 3.4-1.6 1.3 0 2.3.4 2.9 1.2.5.6.8 1.3.9 2.3a12 12 0 0 0-3-.1c-3 .2-4.9 1.9-4.8 4.3.1 1.2.7 2.3 1.7 2.9.9.6 2 .9 3.2.8 1.6-.1 2.8-.7 3.6-1.8.6-.8 1-1.9 1.2-3.2.7.4 1.3 1 1.6 1.7.5 1.2.5 3.1-1 4.7-1.4 1.4-3 2-5.5 2-2.8 0-4.9-.9-6.2-2.6C3.3 17.5 2.7 15 2.6 12c0-3 .7-5.5 2-7.2C6 3.1 8.1 2.2 10.9 2.2c2.8 0 5 .9 6.5 2.6.7.9 1.3 1.9 1.7 3.1l2.4-.6c-.5-1.5-1.2-2.8-2.2-3.9C17.4 1.2 14.6 0 10.9 0 7.3 0 4.5 1.2 2.6 3.5.9 5.6 0 8.5 0 12s.9 6.4 2.6 8.5C4.5 22.8 7.3 24 10.9 24c3.2 0 5.5-.8 7.4-2.7 2.5-2.5 2.4-5.6 1.6-7.5-.6-1.3-1.7-2.4-3.2-3.1z"/>'),
+    "bluesky": ("Bluesky", '<path d="M5.2 2.6C7.9 4.7 10.9 8.8 12 11.1c1.1-2.3 4.1-6.4 6.8-8.5C20.8 1.1 24 0 24 3.6c0 .7-.4 6-.7 6.9-.9 3.1-4.1 3.9-7 3.4 5 .9 6.3 3.7 3.5 6.5-5.2 5.3-7.5-1.3-8.1-3l-.2-.5-.2.5c-.6 1.7-2.9 8.3-8.1 3-2.8-2.8-1.5-5.6 3.5-6.5-2.9.5-6.1-.3-7-3.4C.4 9.6 0 4.3 0 3.6 0 0 3.2 1.1 5.2 2.6z"/>'),
+    "spotify": ("Spotify", '<path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm5.5 17.3a.7.7 0 0 1-1 .3c-2.8-1.7-6.4-2.1-10.6-1.2a.7.7 0 1 1-.3-1.4c4.6-1 8.5-.6 11.6 1.3.3.2.4.7.3 1zm1.5-3.3a.9.9 0 0 1-1.3.3c-3.2-2-8.1-2.6-11.9-1.4a.9.9 0 0 1-.5-1.8c4.3-1.3 9.7-.7 13.4 1.6.4.2.5.8.3 1.3zm.1-3.4C15.3 8.3 8.9 8.1 5.2 9.2a1.1 1.1 0 1 1-.6-2.1c4.3-1.3 11.3-1 15.7 1.6a1.1 1.1 0 0 1-1.2 1.9z"/>'),
+    "website": ("Website", '<path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm7.9 7h-3.3a18 18 0 0 0-1.6-4.3A10 10 0 0 1 19.9 7zM12 2.1c.9 1.3 1.6 2.9 2.1 4.9H9.9c.5-2 1.2-3.6 2.1-4.9zM2.4 14a10 10 0 0 1 0-4h3.8a20 20 0 0 0 0 4zm1.7 3h3.3c.4 1.6 1 3.1 1.6 4.3A10 10 0 0 1 4.1 17zM7.4 7H4.1A10 10 0 0 1 9 2.7 18 18 0 0 0 7.4 7zM12 21.9c-.9-1.3-1.6-2.9-2.1-4.9h4.2c-.5 2-1.2 3.6-2.1 4.9zM14.4 14H9.6a18 18 0 0 1 0-4h4.8a18 18 0 0 1 0 4zm.6 7.3c.6-1.2 1.2-2.7 1.6-4.3h3.3a10 10 0 0 1-4.9 4.3zm2.8-7.3a20 20 0 0 0 0-4h3.8a10 10 0 0 1 0 4z"/>'),
+    "email": ("Email", '<path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h17A1.5 1.5 0 0 1 22 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5v-13zm2.2.5 7.8 6.1L19.8 6H4.2zM20 7.6l-7.4 5.8a1 1 0 0 1-1.2 0L4 7.6V18h16V7.6z"/>'),
+}
+QR_ICON = '<path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm2 2h2v2h-2zm-6 2h2v2h-2zm4 0h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2z"/>'
+
+# ---------- color math ----------
+LIGHT_CARD, DARK_CARD, DARK_BG = "#fffdf9", "#1c1b19", "#141413"
+
+def rgb(h):
+    h = h.lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+
+def to_hex(c):
+    return "#" + "".join(f"{max(0, min(255, round(v))):02x}" for v in c)
+
+def mix(a, b, t):
+    A, B = rgb(a), rgb(b)
+    return to_hex([A[i] + (B[i] - A[i]) * t for i in range(3)])
+
+def lum(h):
+    def ch(v):
+        v /= 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (ch(v) for v in rgb(h))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+def contrast(a, b):
+    x, y = lum(a), lum(b)
+    return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+
+def nudge(color, bg, toward, target=4.5):
+    """Mix color toward black or white until it reaches the target contrast on bg."""
+    v, t = color, 0.0
+    while contrast(v, bg) < target and t < 1:
+        t += 0.05
+        v = mix(color, toward, t)
+    return v
+
+def section_colors(sec):
+    accent = sec["accent"]
+    light = nudge(accent, LIGHT_CARD, "#000000")
+    light_soft = sec.get("accentSoft") or mix(light, "#ffffff", 0.88)
+    # Text sits on the tint too (tags, notes), so the shade must read on both.
+    for _ in range(20):
+        if contrast(light, light_soft) >= 4.5:
+            break
+        light = mix(light, "#000000", 0.05)
+        light_soft = sec.get("accentSoft") or mix(light, "#ffffff", 0.88)
+    dark = sec.get("accentDark") or nudge(accent, DARK_CARD, "#ffffff")
+    dark_soft = sec.get("accentSoftDark") or mix(dark, DARK_BG, 0.82)
+    if not sec.get("accentDark"):
+        for _ in range(20):
+            if contrast(dark, dark_soft) >= 4.5:
+                break
+            dark = mix(dark, "#ffffff", 0.05)
+            dark_soft = sec.get("accentSoftDark") or mix(dark, DARK_BG, 0.82)
+    return {
+        "light": light,
+        "light_soft": light_soft,
+        "dark": dark,
+        "dark_soft": dark_soft,
+        "adjusted_light": light != accent.lower(),
+        "adjusted_dark": dark != accent.lower() and not sec.get("accentDark"),
+    }
+
+# ---------- helpers ----------
+E = html.escape
+
+def inline(text):
+    """Escape text, then allow **bold**."""
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", E(text))
+
+def slugify(s):
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:40] or "link"
+
+def svg(paths, cls=""):
+    c = f' class="{cls}"' if cls else ""
+    return f'<svg{c} viewBox="0 0 24 24" aria-hidden="true" focusable="false">{paths}</svg>'
+
+def validate(cfg):
+    errs = []
+    if not cfg.get("profile", {}).get("name"):
+        errs.append("profile.name is required")
+    secs = cfg.get("sections") or []
+    if not 1 <= len(secs) <= 4:
+        errs.append("sections needs 1 to 4 entries")
+    for i, s in enumerate(secs):
+        if not s.get("title"):
+            errs.append(f"sections[{i}].title is required")
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", s.get("accent", "")):
+            errs.append(f"sections[{i}].accent must be a 6-digit hex like #cc0000")
+    if not cfg.get("site", {}).get("url", "").startswith("https://"):
+        errs.append("site.url must be the page's https:// address")
+    return errs
+
+# ---------- build ----------
+def build(cfg, out, preview=False, base_dir="."):
+    errs = validate(cfg)
+    if errs:
+        sys.exit("links.json problems:\n- " + "\n- ".join(errs))
+
+    site, prof = cfg["site"], cfg["profile"]
+    tracking = cfg.get("tracking", {}).get("mode", "cloudflare") == "cloudflare" and not preview
+    utm = cfg.get("tracking", {}).get("utmSource")
+    go, used = {}, set()
+    report = []
+
+    def href(item, fallback):
+        url = item["url"]
+        if url.startswith("mailto:") or not tracking:
+            return url
+        slug = item.get("slug") or slugify(fallback)
+        base, n = slug, 2
+        while slug in used:
+            slug, n = f"{base}-{n}", n + 1
+        used.add(slug)
+        go[slug] = url
+        return f"/go/{slug}"
+
+    def a_attrs(item, fallback):
+        h = href(item, fallback)
+        ext = not h.startswith("mailto:")
+        return h, ext
+
+    NEW_TAB = '<span class="sr-only"> (opens in new tab)</span>'
+
+    # sections
+    secs_html, css_vars_l, css_vars_d = [], [], []
+    for i, sec in enumerate(cfg["sections"]):
+        c = section_colors(sec)
+        report.append((sec["title"], sec["accent"], c))
+        css_vars_l.append(f"--s{i}:{c['light']};--s{i}-soft:{c['light_soft']};")
+        css_vars_d.append(f"--s{i}:{c['dark']};--s{i}-soft:{c['dark_soft']};")
+        parts = [f'<section class="sec" style="--accent:var(--s{i});--soft:var(--s{i}-soft)" aria-labelledby="s{i}-h">',
+                 f'<h2 id="s{i}-h">{E(sec["title"])}</h2>']
+        if sec.get("lede"):
+            parts.append(f'<p class="lede">{inline(sec["lede"])}</p>')
+        for it in sec.get("items", []):
+            kind = it.get("type", "link")
+            if kind == "group":
+                parts.append(f'<h3 class="group">{E(it["title"])}</h3>')
+            elif kind == "link":
+                h, ext = a_attrs(it, it["title"])
+                tgt = ' target="_blank" rel="noopener"' if ext else ""
+                tag = f' <span class="tag">{E(it["tag"])}</span>' if it.get("tag") else ""
+                sub = f'<span class="s">{inline(it["subtitle"])}</span>' if it.get("subtitle") else ""
+                feat = " feature" if it.get("feature") else ""
+                icon = ICONS.get(it.get("icon", "link"), ICONS["link"])
+                parts.append(
+                    f'<a class="link{feat}" href="{E(h)}"{tgt}><span class="ico" aria-hidden="true">{svg(icon)}</span>'
+                    f'<span class="txt"><span class="t">{E(it["title"])}{tag}</span>{sub}</span>'
+                    f'<span class="arrow" aria-hidden="true">→</span>{NEW_TAB if ext else ""}</a>')
+            elif kind == "chips":
+                chips = []
+                for ch in it["items"]:
+                    h, ext = a_attrs(ch, ch["title"])
+                    tgt = ' target="_blank" rel="noopener"' if ext else ""
+                    chips.append(f'<a href="{E(h)}"{tgt}>{E(ch["title"])}{NEW_TAB if ext else ""}</a>')
+                parts.append('<div class="chips">' + "".join(chips) + "</div>")
+            elif kind == "note":
+                icon = ICONS.get(it.get("icon", "award"), ICONS["award"])
+                parts.append(f'<div class="note">{svg(icon)}<span>{inline(it["text"])}</span></div>')
+            else:
+                sys.exit(f"Unknown item type: {kind}")
+        parts.append("</section>")
+        secs_html.append("".join(parts))
+
+    n = len(cfg["sections"])
+    cols = {1: "1fr", 2: "1fr 1fr", 3: "1fr 1fr 1fr", 4: "1fr 1fr"}[n]
+    maxw = {1: 600, 2: 980, 3: 1180, 4: 980}[n]
+
+    # social
+    soc = []
+    for s in cfg.get("social", []):
+        label, path = SOCIAL.get(s["type"], SOCIAL["website"])
+        label = s.get("label", label)
+        h, ext = a_attrs(s, s["type"])
+        tgt = ' target="_blank" rel="noopener"' if ext else ""
+        al = f"{label} (opens in new tab)" if ext else label
+        soc.append(f'<a href="{E(h)}" aria-label="{E(al)}"{tgt}>{svg(path)}</a>')
+
+    # bio: list of lines; desktop joins with " · ", phones break between lines
+    lines = prof.get("bioLines") or ([prof["bio"]] if prof.get("bio") else [])
+    bio_parts = []
+    for j, line in enumerate(lines):
+        txt = " · ".join(E(x) for x in line) if isinstance(line, list) else E(line)
+        if j == 0:
+            bio_parts.append(txt)
+        else:
+            bio_parts.append(f'<span class="sep"> · </span><span class="bl">{txt}</span>')
+    bio_html = f'<p class="bio">{"".join(bio_parts)}</p>' if bio_parts else ""
+
+    # avatar
+    os.makedirs(out, exist_ok=True)
+    photo_html = ""
+    if prof.get("photo"):
+        src = os.path.join(base_dir, prof["photo"])
+        if os.path.exists(src):
+            from PIL import Image
+            im = Image.open(src).convert("RGB")
+            crop = prof.get("photoCrop")
+            if crop:
+                x, y, size = crop["x"], crop["y"], crop["size"]
+                im = im.crop((x, y, x + size, y + size))
+            else:
+                w, h = im.size
+                s = min(w, h)
+                im = im.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s))
+            im.resize((420, 420), Image.LANCZOS).save(os.path.join(out, "avatar.jpg"), quality=85, optimize=True, progressive=True)
+            photo_html = '<img src="avatar.jpg" alt="">'
+        else:
+            print(f"warning: photo {src} not found; using the monogram", file=sys.stderr)
+    mono = E(prof.get("monogram") or "".join(w[0] for w in prof["name"].split()[:2]).upper())
+    grad = ",".join(section_colors(s)["light"] for s in cfg["sections"][:2]) if n > 1 else f"{section_colors(cfg['sections'][0])['light']},{section_colors(cfg['sections'][0])['light']}"
+
+    # QR (always black on white so cameras can read it)
+    qr_url = site["url"].rstrip("/") + "/" + ("?src=qr" if tracking else "")
+    buf = io.BytesIO()
+    segno.make(qr_url, error="m").save(buf, kind="svg", border=4, xmldecl=False, svgns=True, nl=False, dark="#000", light="#fff", omitsize=True)
+    qr_svg = buf.getvalue().decode().replace("<svg ", f'<svg class="qr" role="img" aria-label="QR code for {E(site["url"])}" shape-rendering="crispEdges" ', 1)
+
+    tpl = open(TEMPLATE, encoding="utf-8").read()
+    title = site.get("title") or f'{prof["name"]} | Links'
+    desc = site.get("description", "")
+    page = (tpl
+            .replace("{{TITLE}}", E(title))
+            .replace("{{DESC}}", E(desc))
+            .replace("{{URL}}", E(site["url"]))
+            .replace("{{VARS_LIGHT}}", "".join(css_vars_l))
+            .replace("{{VARS_DARK}}", "".join(css_vars_d))
+            .replace("{{COLS}}", cols)
+            .replace("{{MAXW}}", str(maxw))
+            .replace("{{GRAD}}", grad)
+            .replace("{{MONO}}", mono)
+            .replace("{{PHOTO}}", photo_html)
+            .replace("{{QR}}", qr_svg)
+            .replace("{{QR_ICON}}", svg(QR_ICON))
+            .replace("{{NAME}}", E(prof["name"]))
+            .replace("{{BIO}}", bio_html)
+            .replace("{{SOCIAL}}", f'<nav class="social" aria-label="Social profiles">{"".join(soc)}</nav>' if soc else "")
+            .replace("{{SECTIONS}}", "".join(secs_html))
+            .replace("{{FOOTER}}", f'<footer>{inline(cfg["footer"])}</footer>' if cfg.get("footer") else "")
+            .replace("{{TRACKING}}", "true" if tracking else "false"))
+    with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
+        f.write(page)
+    with open(os.path.join(out, "go.json"), "w", encoding="utf-8") as f:
+        json.dump({"links": go, "utmSource": utm}, f, indent=2)
+
+    # report for Claude to relay
+    print(f"Built {out}/index.html with {n} section(s) and {len(go)} tracked link(s).")
+    for title_, accent, c in report:
+        notes = []
+        if c["adjusted_light"]:
+            notes.append(f"light mode uses {c['light']} for readability")
+        if c["adjusted_dark"]:
+            notes.append(f"dark mode uses {c['dark']}")
+        print(f"- {title_}: {accent}" + (f" ({'; '.join(notes)})" if notes else ""))
+    if not tracking:
+        print("Click tracking is off in this build (direct links).")
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("config")
+    ap.add_argument("--out", default="site")
+    ap.add_argument("--preview", action="store_true")
+    a = ap.parse_args()
+    cfg = json.load(open(a.config, encoding="utf-8"))
+    build(cfg, a.out, a.preview, os.path.dirname(os.path.abspath(a.config)))
+
+if __name__ == "__main__":
+    main()

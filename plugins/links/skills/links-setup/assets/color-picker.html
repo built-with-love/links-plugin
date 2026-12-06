@@ -1,0 +1,65 @@
+<h2 class="sr-only">Color picker for the {{SECTION}} section, with hex output, light and dark previews, and contrast checks.</h2>
+<style>
+.lp-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 1rem}
+.lp-prev{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 0 1rem}
+.lp-pv{border-radius:12px;padding:16px;border:0.5px solid rgba(128,128,128,.3)}
+.lp-lnk{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;margin-top:10px}
+.lp-ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center}
+.lp-ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lp-meta{font-size:13px;margin-top:8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+</style>
+<div class="lp-row" style="padding-top:1rem">
+  <label for="lp-pick" style="font-size:14px">{{SECTION}} color</label>
+  <input type="color" id="lp-pick" value="{{ACCENT}}" style="width:48px;height:36px;padding:2px;border-radius:8px;cursor:pointer">
+  <input type="text" id="lp-hex" value="{{ACCENT}}" maxlength="7" aria-label="Hex code" style="width:110px;font-family:monospace">
+  <button id="lp-copy" type="button">Copy</button>
+  <span id="lp-err" role="alert" style="font-size:13px;color:#c0392b"></span>
+</div>
+<div class="lp-row" id="lp-presets" aria-label="Presets"></div>
+<div class="lp-prev">
+  <div class="lp-pv" style="background:#f6f3ee">
+    <div style="font-size:12px;letter-spacing:.1em;font-weight:500;color:#1d1d1f">Light mode</div>
+    <div class="lp-lnk" style="background:#fffdf9;border:1px solid #e2ddd4"><span class="lp-ic" id="lp-lic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span style="color:#1d1d1f;font-size:14px;font-weight:500">A link in {{SECTION}}</span></div>
+    <div class="lp-meta" style="color:#6b6760" id="lp-lmeta"></div>
+  </div>
+  <div class="lp-pv" style="background:#141413">
+    <div style="font-size:12px;letter-spacing:.1em;font-weight:500;color:#f1eee8">Dark mode</div>
+    <div class="lp-lnk" style="background:#1c1b19;border:1px solid #2c2a27"><span class="lp-ic" id="lp-dic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span style="color:#f1eee8;font-size:14px;font-weight:500">A link in {{SECTION}}</span></div>
+    <div class="lp-meta" style="color:#a19c93" id="lp-dmeta"></div>
+  </div>
+</div>
+<button id="lp-use" type="button">Use this color for {{SECTION}} ↗</button>
+<script>
+(function(){
+var SECTION="{{SECTION}}";
+var P=[['Teal','#1f5f5b'],['Crimson','#cc0000'],['Navy','#1e3a8a'],['Amber','#b45309'],['Forest','#2f6b2f'],['Plum','#6b2f6b']];
+function $(id){return document.getElementById(id)}
+P.forEach(function(p){var b=document.createElement('button');b.type='button';b.style.cssText='display:flex;align-items:center;gap:6px;font-size:13px';
+  var dot=document.createElement('span');dot.style.cssText='width:14px;height:14px;border-radius:50%;background:'+p[1];b.appendChild(dot);b.appendChild(document.createTextNode(p[0]));b.onclick=function(){set(p[1])};$('lp-presets').appendChild(b)});
+function rgb(h){return [1,3,5].map(function(i){return parseInt(h.slice(i,i+2),16)})}
+function hx(a){return '#'+a.map(function(v){return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')}).join('')}
+function L(h){var c=rgb(h).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function cr(a,b){var x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function mix(a,b,t){var A=rgb(a),B=rgb(b);return hx(A.map(function(v,i){return v+(B[i]-v)*t}))}
+function nudge(h,bg,to){var v=h,t=0;while(cr(v,bg)<4.5&&t<1){t+=.05;v=mix(h,to,t)}return v}
+var cur='{{ACCENT}}',lv='',dk='';
+function set(h){
+  h=h.toLowerCase();cur=h;$('lp-pick').value=h;$('lp-hex').value=h;$('lp-err').textContent='';
+  lv=nudge(h,'#fffdf9','#000000');dk=nudge(h,'#1c1b19','#ffffff');
+  for(var i=0;i<20&&cr(lv,mix(lv,'#ffffff',.88))<4.5;i++)lv=mix(lv,'#000000',.05);
+  for(var j=0;j<20&&cr(dk,mix(dk,'#141413',.82))<4.5;j++)dk=mix(dk,'#ffffff',.05);
+  var li=$('lp-lic');li.style.background=mix(lv,'#ffffff',.88);li.style.color=lv;
+  var di=$('lp-dic');di.style.background=mix(dk,'#141413',.82);di.style.color=dk;
+  $('lp-lmeta').textContent=lv===h?'Contrast '+cr(h,'#fffdf9').toFixed(1)+':1, passes':'Too light to read. The page will use '+lv;
+  $('lp-dmeta').textContent=dk===h?'Contrast '+cr(h,'#1c1b19').toFixed(1)+':1, passes':'Too dark on black. Dark mode will use '+dk;
+}
+$('lp-pick').addEventListener('input',function(e){set(e.target.value)});
+$('lp-hex').addEventListener('input',function(e){var v=e.target.value.trim();if(v[0]!=='#')v='#'+v;
+  if(/^#[0-9a-fA-F]{6}$/.test(v)){set(v)}else{$('lp-err').textContent='Enter a 6-digit hex code, like #cc0000'}});
+$('lp-copy').onclick=function(){try{navigator.clipboard.writeText(cur)}catch(e){};$('lp-copy').textContent='Copied';setTimeout(function(){$('lp-copy').textContent='Copy'},1200)};
+$('lp-use').onclick=function(){var msg='Use '+cur+' as the '+SECTION+' accent.';
+  if(typeof sendPrompt==='function'){sendPrompt(msg)}else{try{navigator.clipboard.writeText(msg)}catch(e){};$('lp-use').textContent='Copied. Paste it into the chat'}};
+set(cur);
+})();
+</script>

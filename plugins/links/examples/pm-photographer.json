@@ -1,0 +1,40 @@
+{
+  "site": { "url": "https://links.example.com/", "title": "Jordan Lee | Links", "description": "Product management and fine art photography by Jordan Lee." },
+  "profile": { "name": "Jordan Lee", "bioLines": [["Product Manager", "Photographer"], ["Parent", "Runner"]] },
+  "social": [
+    { "type": "linkedin", "url": "https://www.linkedin.com/in/example", "slug": "linkedin" },
+    { "type": "instagram", "url": "https://www.instagram.com/example", "slug": "instagram" }
+  ],
+  "sections": [
+    {
+      "title": "Product Management", "accent": "#1f5f5b",
+      "lede": "Building B2B products people actually use.",
+      "items": [
+        { "title": "Portfolio", "subtitle": "Case studies and results", "url": "https://example.com/", "icon": "monitor", "slug": "portfolio" },
+        { "title": "LinkedIn", "subtitle": "Career history", "url": "https://www.linkedin.com/in/example", "icon": "linkedin", "slug": "linkedin-pm" },
+        { "title": "Résumé", "subtitle": "PDF", "url": "https://example.com/resume.pdf", "icon": "file", "slug": "resume" },
+        { "type": "group", "title": "Lab & Notebook" },
+        { "title": "My side project", "tag": "New", "feature": true, "subtitle": "What I'm building on weekends", "url": "https://example.com/project", "icon": "code", "slug": "side-project" },
+        { "title": "How I run roadmap reviews", "subtitle": "Article", "url": "https://example.com/article", "icon": "book", "slug": "article-roadmaps" },
+        { "title": "Podcast guest spot", "subtitle": "Listen on YouTube", "url": "https://example.com/podcast", "icon": "mic", "slug": "podcast" }
+      ]
+    },
+    {
+      "title": "Photography", "accent": "#cc0000",
+      "lede": "Street, landscape and portrait work.",
+      "items": [
+        { "title": "Fine art portfolio", "subtitle": "example.com/photos", "url": "https://example.com/photos", "icon": "camera", "slug": "photo-portfolio" },
+        { "title": "Instagram", "subtitle": "@example", "url": "https://www.instagram.com/example", "icon": "instagram", "slug": "instagram-photo" },
+        { "title": "Prints & event inquiries", "subtitle": "Get in touch", "url": "https://example.com/contact", "icon": "chat", "slug": "photo-contact" },
+        { "type": "group", "title": "Featured galleries" },
+        { "type": "chips", "items": [
+          { "title": "Street", "url": "https://example.com/street", "slug": "g-street" },
+          { "title": "Landscape", "url": "https://example.com/landscape", "slug": "g-landscape" },
+          { "title": "Portraits", "url": "https://example.com/portraits", "slug": "g-portraits" }
+        ]},
+        { "type": "note", "icon": "award", "text": "**Award-winning photography.** First place, juried city exhibit." }
+      ]
+    }
+  ],
+  "tracking": { "mode": "cloudflare" }
+}

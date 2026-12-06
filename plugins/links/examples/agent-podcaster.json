@@ -1,0 +1,32 @@
+{
+  "site": { "url": "https://links.example.com/", "title": "Sam Rivera | Links", "description": "Homes and the Main Street Podcast with Sam Rivera." },
+  "profile": { "name": "Sam Rivera", "bioLines": [["Real estate agent", "Podcaster"]] },
+  "social": [
+    { "type": "instagram", "url": "https://www.instagram.com/example", "slug": "instagram" },
+    { "type": "youtube", "url": "https://www.youtube.com/@example", "slug": "youtube" },
+    { "type": "facebook", "url": "https://www.facebook.com/example", "slug": "facebook" }
+  ],
+  "sections": [
+    {
+      "title": "Homes", "accent": "#1e3a8a",
+      "lede": "Helping families buy and sell in the Triangle.",
+      "items": [
+        { "title": "Current listings", "tag": "3 new", "feature": true, "url": "https://example.com/listings", "icon": "home", "slug": "listings" },
+        { "title": "Book a showing", "subtitle": "Pick a time that works", "url": "https://example.com/book", "icon": "calendar", "slug": "book" },
+        { "title": "What's my home worth?", "subtitle": "Free estimate", "url": "https://example.com/value", "icon": "dollar", "slug": "home-value" },
+        { "title": "Client reviews", "url": "https://example.com/reviews", "icon": "star", "slug": "reviews" }
+      ]
+    },
+    {
+      "title": "The Podcast", "accent": "#b45309",
+      "lede": "Main Street: local business owners, every Tuesday.",
+      "items": [
+        { "title": "Latest episode", "subtitle": "Ep. 42: The bakery that bought its building", "url": "https://example.com/ep42", "icon": "play", "slug": "latest-episode" },
+        { "title": "Spotify", "url": "https://example.com/spotify", "icon": "music", "slug": "spotify" },
+        { "title": "Apple Podcasts", "url": "https://example.com/apple", "icon": "mic", "slug": "apple-podcasts" },
+        { "title": "Become a sponsor", "subtitle": "Reach local listeners", "url": "https://example.com/sponsor", "icon": "briefcase", "slug": "sponsor" }
+      ]
+    }
+  ],
+  "tracking": { "mode": "cloudflare", "utmSource": "links.example.com" }
+}

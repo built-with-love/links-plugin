@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:url" content="{{URL}}">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f6f3ee;--ink:#1d1d1f;--muted:#6b6760;--line:#e2ddd4;--card:#fffdf9;{{VARS_LIGHT}}}
+  @media (prefers-color-scheme: dark){:root{--bg:#141413;--ink:#f1eee8;--muted:#a19c93;--line:#2c2a27;--card:#1c1b19;{{VARS_DARK}}}}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:{{MAXW}}px;margin:0 auto;padding:56px 20px 40px}
+  header{text-align:center;margin-bottom:44px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  .avatar{position:relative;display:block;margin:0 auto 18px;width:104px;height:104px;padding:0;border:0;background:none;
+    cursor:pointer;perspective:700px;-webkit-tap-highlight-color:transparent;touch-action:pan-y;transition:width .35s ease,height .35s ease}
+  .avatar.flipped{width:220px;height:220px}
+  .avatar:focus-visible{outline:2px solid var(--ink);outline-offset:6px;border-radius:24px}
+  .avatar .card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s ease}
+  .avatar.flipped .card{transform:rotateY(180deg)}
+  .avatar .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .avatar .front{border-radius:50%;overflow:hidden;background:linear-gradient(135deg,{{GRAD}});display:grid;place-items:center;
+    color:#fff;font:600 34px/1 Fraunces,Georgia,serif;letter-spacing:.02em;border:3px solid var(--card);box-shadow:0 2px 12px rgba(0,0,0,.08)}
+  .avatar .front img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .avatar .back{transform:rotateY(180deg);background:#fff;border-radius:18px;padding:10px;box-shadow:0 4px 20px rgba(0,0,0,.18)}
+  .avatar .back .qr{width:100%;height:100%;display:block}
+  .avatar .hint{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--ink);
+    border:1px solid var(--line);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.12);transition:opacity .2s}
+  .avatar .hint svg{width:16px;height:16px;fill:currentColor}
+  .avatar.flipped .hint{opacity:0}
+  .qr-note{font-size:13px;color:var(--muted);margin:-6px 0 14px;min-height:1em}
+
+  h1{font:600 clamp(30px,5vw,40px)/1.1 Fraunces,Georgia,serif;margin:0 0 8px;letter-spacing:-.01em}
+  .bio{color:var(--muted);margin:0}
+  @media (max-width:760px){.bio .sep{display:none}.bio .bl{display:block}}
+  .social{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .social a{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);transition:transform .15s,border-color .15s}
+  .social a:hover{transform:translateY(-2px);border-color:var(--muted)}
+  .social svg{width:18px;height:18px;fill:currentColor}
+
+  .cols{display:grid;grid-template-columns:{{COLS}};gap:28px 28px}
+  @media (max-width:760px){.cols{grid-template-columns:1fr;gap:40px}}
+  .sec h2{display:flex;align-items:center;gap:10px;font:600 13px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px}
+  .sec h2::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
+  .sec .lede{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .group{font-family:inherit;line-height:1.3;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:22px 0 10px}
+  a:focus-visible{outline:2px solid var(--accent,var(--ink));outline-offset:3px}
+  .social a:focus-visible{outline-color:var(--ink)}
+
+  .link{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;transition:transform .15s,border-color .15s,box-shadow .15s}
+  .link:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.06)}
+  .ico{flex:0 0 38px;height:38px;border-radius:10px;background:var(--soft);color:var(--accent);display:grid;place-items:center}
+  .ico svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .txt{min-width:0;flex:1}
+  .t,.s{display:block}
+  .t{font-weight:600;font-size:15px;line-height:1.3}
+  .s{color:var(--muted);font-size:13px;line-height:1.35;margin-top:2px}
+  .arrow{color:var(--muted);font-size:18px;transition:transform .15s,color .15s}
+  .link:hover .arrow{transform:translateX(3px);color:var(--accent)}
+  .feature{border-color:var(--accent)}
+  .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--soft);padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips a{font-size:13px;font-weight:500;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);transition:border-color .15s,color .15s}
+  .chips a:hover{border-color:var(--accent);color:var(--accent)}
+  .note{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--soft);font-size:14px;margin-top:22px}
+  .note svg{flex:0 0 20px;width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:56px}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button type="button" class="avatar" id="avatar" aria-pressed="false" aria-label="Show QR code for this page">
+      <span class="card">
+        <span class="face front" aria-hidden="true">{{MONO}}{{PHOTO}}</span>
+        <span class="face back">{{QR}}</span>
+      </span>
+      <span class="hint" aria-hidden="true">{{QR_ICON}}</span>
+    </button>
+    <p class="qr-note" id="qr-note" aria-live="polite"></p>
+    <h1>{{NAME}}</h1>
+    {{BIO}}
+    {{SOCIAL}}
+  </header>
+  <main class="cols">{{SECTIONS}}</main>
+  {{FOOTER}}
+</div>
+<script>
+(function(){
+  var TRACK={{TRACKING}};
+  var b=document.getElementById('avatar'),note=document.getElementById('qr-note');
+  function set(on){
+    b.classList.toggle('flipped',on);
+    b.setAttribute('aria-pressed',on?'true':'false');
+    b.setAttribute('aria-label',on?'Hide QR code':'Show QR code for this page');
+    note.textContent=on?'Scan to open this page. Tap to flip back.':'';
+  }
+  var swiped=false,x0=null,y0=null;
+  b.addEventListener('click',function(){if(swiped){swiped=false;return}set(!b.classList.contains('flipped'))});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&b.classList.contains('flipped')){set(false);b.focus()}});
+  b.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+  b.addEventListener('touchend',function(e){if(x0===null)return;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)){swiped=true;set(!b.classList.contains('flipped'));setTimeout(function(){swiped=false},400)}},{passive:true});
+  if(!TRACK)return;
+  var src='';
+  try{var q=new URLSearchParams(location.search).get('src');if(q){src=q.slice(0,40);sessionStorage.setItem('src',src)}else{src=sessionStorage.getItem('src')||''}}catch(e){}
+  if(src){document.querySelectorAll('a[href^="/go/"]').forEach(function(a){a.href=a.getAttribute('href')+'?src='+encodeURIComponent(src)})}
+})();
+</script>
+</body>
+</html>
