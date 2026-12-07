@@ -1,0 +1,125 @@
+{
+  "site": {
+    "url": "https://links.example.com/",
+    "title": "Maya Chen | Links",
+    "description": "Teaching, music and the Saturday run club with Maya Chen."
+  },
+  "profile": {
+    "name": "Maya Chen",
+    "bioLines": [
+      [
+        "Teacher",
+        "Musician"
+      ],
+      [
+        "Run club captain"
+      ]
+    ]
+  },
+  "social": [
+    {
+      "type": "instagram",
+      "url": "https://www.instagram.com/example",
+      "slug": "instagram"
+    },
+    {
+      "type": "spotify",
+      "url": "https://open.spotify.com/",
+      "slug": "spotify"
+    },
+    {
+      "type": "youtube",
+      "url": "https://www.youtube.com/@example",
+      "slug": "youtube"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Classroom",
+      "accent": "#2f6b2f",
+      "lede": "Seventh grade science.",
+      "items": [
+        {
+          "title": "Lab of the week",
+          "tag": "New",
+          "subtitle": "Build a water filter",
+          "url": "https://example.com/lab",
+          "icon": "star",
+          "slug": "lab"
+        },
+        {
+          "title": "Class calendar",
+          "url": "https://example.com/calendar",
+          "icon": "calendar",
+          "slug": "calendar"
+        },
+        {
+          "title": "Parent sign-ups",
+          "url": "https://example.com/signup",
+          "icon": "people",
+          "slug": "signups"
+        }
+      ]
+    },
+    {
+      "title": "Music",
+      "accent": "#6b2f6b",
+      "lede": "Songs from the front porch.",
+      "items": [
+        {
+          "title": "New single",
+          "subtitle": "Listen on Spotify",
+          "url": "https://example.com/single",
+          "icon": "music",
+          "slug": "single"
+        },
+        {
+          "title": "Live dates",
+          "url": "https://example.com/live",
+          "icon": "map",
+          "slug": "live"
+        },
+        {
+          "title": "Book me for events",
+          "url": "https://example.com/book",
+          "icon": "mic",
+          "slug": "book"
+        }
+      ]
+    },
+    {
+      "title": "Run Club",
+      "accent": "#1e3a8a",
+      "lede": "Saturdays, 7am, all paces.",
+      "items": [
+        {
+          "title": "This week's route",
+          "url": "https://example.com/route",
+          "icon": "map",
+          "slug": "route"
+        },
+        {
+          "title": "Join the group chat",
+          "url": "https://example.com/chat",
+          "icon": "chat",
+          "slug": "chat"
+        },
+        {
+          "title": "Race calendar",
+          "url": "https://example.com/races",
+          "icon": "calendar",
+          "slug": "races"
+        }
+      ]
+    }
+  ],
+  "theme": {
+    "background": "sage",
+    "nameFont": "Sora",
+    "headingStyle": "title",
+    "headingColor": "accent"
+  },
+  "tracking": {
+    "mode": "cloudflare"
+  }
+}

@@ -11,8 +11,8 @@
     {
       "name": "links",
       "source": "./plugins/links",
-      "description": "Build your own multi-section links page (a self-hosted Linktree alternative): your sections and colors, a photo that flips to a QR code, click counts by link and source, and tagged share links.",
-      "version": "0.2.1",
+      "description": "Build your own multi-section links page (a self-hosted link-in-bio page): your sections and colors, a photo that flips to a QR code, click counts by link and source, and tagged share links.",
+      "version": "0.2.2",
       "license": "CC-BY-NC-4.0"
     }
   ]

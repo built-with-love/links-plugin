@@ -7,7 +7,7 @@ metadata:
 
 # Links plugin: standing rules
 
-The links plugin builds a person's own multi-section links page (like Linktree, but self-hosted). Claude drafts, builds, checks and explains. The user decides what goes on the page, owns the domain and the hosting account, and approves anything that publishes.
+The links plugin builds a person's own multi-section links page (a self-hosted link-in-bio page). Claude drafts, builds, checks and explains. The user decides what goes on the page, owns the domain and the hosting account, and approves anything that publishes.
 
 ## 1. Files
 

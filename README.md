@@ -1,6 +1,6 @@
 # Links plugin for Claude
 
-Build your own links page (a self-hosted Linktree alternative) by talking to Claude.
+Build your own link-in-bio page, self-hosted, by talking to Claude.
 
 - **Your sections.** 1 to 4 columns, one per side of what you do (for example *Product Management* and *Photography*). They sit side by side on desktop and stack on phones.
 - **Your colors.** Pick each section's color with a color picker, a preset or a hex code. Claude checks contrast in light and dark mode and adjusts shades so everything stays readable.
@@ -39,7 +39,7 @@ The current version is in `plugins/links/.claude-plugin/plugin.json`.
 
 | Command | What it does |
 |---|---|
-| `/links-setup` | Interviews you one question at a time: sections, links, colors, photo, tracking. Can read your current Linktree to pre-fill everything. |
+| `/links-setup` | Interviews you one question at a time: sections, links, colors, photo, tracking. Can read the link-in-bio page you use now on another site to pre-fill everything. |
 | `/links-build` | Builds the page and a local preview, and checks it on phone and desktop in light and dark mode. |
 | `/links-update` | "Add my new article", "make Photography darker", "move this to the top". |
 | `/links-deploy` | Publishes to Cloudflare (from GitHub or your computer) or GitHub Pages, and connects your domain. |
@@ -55,7 +55,8 @@ On GitHub Pages or other static hosts, the page works the same with direct links
 ## Examples
 
 - [`examples/pm-photographer.json`](plugins/links/examples/pm-photographer.json): two roles, Product Manager + Photographer.
-- [`examples/agent-podcaster.json`](plugins/links/examples/agent-podcaster.json): two roles, Real estate agent + Podcaster.
+- [`examples/agent-podcaster.json`](plugins/links/examples/agent-podcaster.json): two roles, Real estate agent + Podcaster, warm grey with a featured card.
+- [`examples/three-roles.json`](plugins/links/examples/three-roles.json): three sections, Teacher + Musician + Run club, sage.
 
 ## Build by hand
 

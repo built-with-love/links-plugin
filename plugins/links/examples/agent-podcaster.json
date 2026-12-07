@@ -104,5 +104,11 @@
   "tracking": {
     "mode": "cloudflare",
     "utmSource": "links.example.com"
+  },
+  "theme": {
+    "background": "warm-grey",
+    "nameFont": "Playfair Display",
+    "headingStyle": "title",
+    "headingColor": "accent"
   }
 }
