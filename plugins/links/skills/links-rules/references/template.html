@@ -148,8 +148,17 @@
       tl.fromTo('#avatar',{opacity:0,scale:.4},{opacity:1,scale:1,duration:.6,ease:'back.out(1.8)'})
         .fromTo('header>*:not(#avatar)',{opacity:0,y:14},{opacity:1,y:0,duration:.45,stagger:.08,ease:'power2.out'},'-=.3')
         .fromTo('.sec>*',{opacity:0,y:16},{opacity:1,y:0,duration:.45,stagger:.04,ease:'power3.out'},'-=.25');
-      var tag=document.querySelector('.tag');
-      if(tag)gsap.fromTo(tag,{scale:1},{scale:1.18,duration:.18,yoyo:true,repeat:3,ease:'power1.inOut',delay:tl.duration()+.8});
+      // Pulse each "New" tag once, the first time it is on screen for a moment (after the entrance ends).
+      var tags=document.querySelectorAll('.tag');
+      if(tags.length&&'IntersectionObserver' in window){
+        var timers=new Map();
+        var io=new IntersectionObserver(function(es){es.forEach(function(e){
+          if(e.isIntersecting&&e.intersectionRatio>=.9&&document.visibilityState==='visible'){
+            timers.set(e.target,setTimeout(function(){io.unobserve(e.target);gsap.fromTo(e.target,{scale:1},{scale:1.18,duration:.18,yoyo:true,repeat:3,ease:'power1.inOut'})},700));
+          }else{clearTimeout(timers.get(e.target))}
+        })},{threshold:[0,.9]});
+        setTimeout(function(){tags.forEach(function(t){io.observe(t)})},tl.duration()*1000);
+      }
     });
   }
   if(!TRACK)return;
