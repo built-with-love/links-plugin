@@ -93,6 +93,13 @@
   footer p{margin:4px 0}
   footer a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
   footer a:hover{text-decoration-color:currentColor}
+  footer .made{margin-bottom:10px}
+  footer .made a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--muted);padding:6px 10px;border-radius:12px}
+  footer .made a:hover{color:var(--ink)}
+  footer .made a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  footer .lk-logo{color:#187282;flex:none}
+  footer .lk-name{margin-left:2px;font:700 26px/1 "Edu AU VIC WA NT Dots",Georgia,serif;color:#187282}
+  @media (prefers-color-scheme: dark){footer .lk-logo,footer .lk-name{color:#2dd4f0}}
   @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>

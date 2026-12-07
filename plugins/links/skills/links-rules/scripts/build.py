@@ -83,6 +83,7 @@ FONT_WEIGHTS = {  # Google Fonts families and the weights the template uses
     "Playfair Display": "wght@500;600",
     "Sora": "wght@500;600",
     "Inter": "wght@400;500;600",
+    "Edu AU VIC WA NT Dots": "wght@700",  # the Links wordmark in the footer credit
 }
 SERIF_FALLBACK = "Georgia,serif"
 SANS_FALLBACK = "system-ui,-apple-system,Segoe UI,Roboto,sans-serif"
@@ -338,12 +339,14 @@ def build(cfg, out, preview=False, base_dir="."):
     foot = []
     if cfg.get("footer"):
         foot.append(f'<p>{inline(cfg["footer"])}</p>')
-    bits = [f'© {datetime.date.today().year} {E(prof["name"])}']
     if cfg.get("credit", True):
         credit = {"title": "Made with the Links plugin", "url": "https://getlinks.kevinsegedi.com/?src=footer", "slug": "made-with-links"}
         h, _ = a_attrs(credit, credit["title"])
-        bits.append(f'<a href="{E(h)}" target="_blank" rel="noopener">Made with the Links plugin{NEW_TAB}</a>')
-    foot.append("<p>" + " · ".join(bits) + "</p>")
+        mark = open(os.path.join(HERE, "..", "references", "links-logo.svg"), encoding="utf-8").read().strip()
+        mark = mark.replace("<svg ", '<svg class="lk-logo" aria-hidden="true" focusable="false" width="30" height="30" ', 1)
+        foot.append(f'<p class="made"><a href="{E(h)}" target="_blank" rel="noopener"><span class="made-t">Made with </span><span class="lk-name">Links</span>{mark}'
+                    f'<span class="sr-only"> plugin</span>{NEW_TAB}</a></p>')
+    foot.append(f'<p>© {datetime.date.today().year} {E(prof["name"])}</p>')
     footer_html = "<footer>" + "".join(foot) + "</footer>"
 
     tpl = open(TEMPLATE, encoding="utf-8").read()
@@ -368,7 +371,7 @@ def build(cfg, out, preview=False, base_dir="."):
             .replace("{{SECTIONS}}", "".join(secs_html))
             .replace("{{FOOTER}}", footer_html)
             .replace("{{TRACKING}}", "true" if tracking else "false")
-            .replace("{{FONT_LINK}}", E(font_link([name_font, head_font, "Inter"])))
+            .replace("{{FONT_LINK}}", E(font_link([name_font, head_font, "Inter"] + (["Edu AU VIC WA NT Dots"] if cfg.get("credit", True) else []))))
             .replace("{{NAME_FONT}}", font_stack(name_font))
             .replace("{{HEAD_FONT}}", font_stack(head_font))
             .replace("{{BG_LIGHT}}", f"--bg:{BG[0]};--card:{BG[1]};--line:{BG[2]};--muted:{BG[3]};")
