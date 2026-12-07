@@ -70,6 +70,10 @@ python3 plugins/links/skills/links-rules/scripts/build.py links.json --out previ
 
 Then publish `site/` with `worker.js` and `wrangler.jsonc` from `plugins/links/skills/links-rules/references/` (`npx wrangler deploy`), or publish `site/` on any static host with `"tracking": {"mode": "none"}`.
 
+## Want it set up for you?
+
+Kevin offers paid setup: building your page with you, connecting your domain, and getting click counts and share links working. [Ask about setup](https://kevinsegedi.com/?src=links-readme#contact).
+
 ## Feedback
 
 Open an issue at [github.com/built-with-love/links-plugin/issues](https://github.com/built-with-love/links-plugin/issues).
