@@ -7,6 +7,7 @@ Build your own links page (a self-hosted Linktree alternative) by talking to Cla
 - **A photo that flips to a QR code.** Tap or swipe the photo, and it turns into a QR code for the page, so someone can scan it from your phone.
 - **Click counts.** See which links get clicked, and how many visitors your résumé, LinkedIn or business card sends. No cookies, no IP addresses.
 - **Tagged share links.** `yourpage.com/?src=resume`, `?src=linkedin`, `?src=card`, with QR code images for print.
+- **Your look.** Six background colors, a choice of fonts for your name and headings, featured links or larger featured cards, and optional animations that respect reduce motion.
 - **You own it.** Your domain, your hosting account, your data. Hosting on Cloudflare's free plan costs nothing.
 
 See it live: [links.kevinsegedi.com](https://links.kevinsegedi.com).

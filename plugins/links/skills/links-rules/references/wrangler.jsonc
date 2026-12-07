@@ -3,6 +3,9 @@
   "name": "NAME",
   "main": "worker.js",
   "compatibility_date": "2026-11-01",
+  // Keep the workers.dev address and branch preview links on, even with a custom domain.
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./site",
     "binding": "ASSETS",

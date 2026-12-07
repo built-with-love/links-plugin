@@ -14,5 +14,7 @@ Read the `links-rules` skill first.
 3. Removing a link: remove it from `links.json`. Its `/go/` address will then send visitors to the home page instead of an error. Mention that.
 4. Changing a link's address: keep the slug, change only `url`. Old shares and QR codes follow the new address automatically when tracking is on.
 5. Colors: offer the color picker from links-setup ("Choosing colors") when the user wants to see options; otherwise apply the hex they give.
-6. Adding a section beyond 4: say the page works best with up to 4, and suggest a group inside an existing section instead.
-7. Rebuild with links-build, show what changed (a before and after screenshot when the change is visual), and offer to publish with links-deploy.
+6. Featuring: "feature X" sets `feature: true` (accent border); "make X a featured card" sets `feature: "card"` and asks for a one or two sentence `blurb`, then moves it first in its section. If more than two links would be featured, suggest un-featuring the oldest.
+7. Look: background, fonts, heading style and animations live in `theme` (see the schema). Show a before and after when changing them.
+8. Adding a section beyond 4: say the page works best with up to 4, and suggest a group inside an existing section instead.
+9. Rebuild with links-build, show what changed (a before and after screenshot when the change is visual), and offer to publish with links-deploy.

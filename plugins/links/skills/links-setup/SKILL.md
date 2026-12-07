@@ -38,13 +38,20 @@ If the files are available, offer to show the example pages built from `../../ex
    a. **Title** (1 to 3 words) and a one-line description. Offer to draft the description.
    b. **Links**: title and address for each, in the order they should appear. Accept a pasted list. Suggest a short subtitle and an icon for each, and confirm them all at once.
    c. **Groups**: ask whether any links belong under a small heading inside the section, such as "Writing" or "Featured galleries", and whether any should be small pill buttons instead of full rows.
-   d. **Extras**: a highlighted note (award, credential, "Booking for spring") and whether any link is "New" or featured.
+   d. **Extras**: a highlighted note (award, credential, "Booking for spring") and whether any link is "New" or featured. Featured links: suggest one or two per page at most. *Choices*: Outline (Recommended) keeps the normal card with an accent border; Featured card makes a larger tinted card with a one or two sentence blurb, placed first in its section.
    e. **Color**: see "Choosing colors" below.
 5. **Bio line**: 2 to 4 short phrases, such as "Product Manager · Photographer · Parent". Ask whether phones should break it into two lines and where.
 6. **Social icons** under the name. *Choices* list the networks they mentioned. Remind them not to add email or phone unless they want it public.
 7. **Photo**: ask them to attach one. Square or portrait works; if it's not square, propose a crop centered on the face (`photoCrop`) and show it before saving. Without a photo, the page shows their initials on a blend of the section colors.
-8. **Click tracking**. *Choices*: Count clicks with Cloudflare (Recommended), No tracking. Explain in two sentences: clicks go through short `/go/` links on their own domain, which count the click and pass the visitor on; no cookies or IP addresses are stored. Tracking needs Cloudflare (free plan is fine); GitHub Pages and other static hosts work with no tracking.
-9. **Tag outgoing links** (only if tracking is on). *Choices*: No (Recommended), Yes. Yes adds `utm_source=<their page address>` so their own sites' analytics see visits from this page.
+8. **Look** (one question at a time, each with *Choices* and a recommended default; skip all with "keep the default look"):
+   a. Background: Cream (Recommended), Sage, Eucalyptus, Lichen, Cool grey, Warm grey.
+   b. Name font: Fraunces (Recommended), Instrument Serif, Playfair Display, Sora, IBM Plex Serif, Fredericka the Great. If they pick Fredericka the Great, say it's best for the name only and ask for a heading font (IBM Plex Serif recommended).
+   c. Section headings: Small labels with a color dot (Recommended) or Larger headings, and whether headings use each section's color.
+   d. Animations: On or Off (Recommended: On). Say they're short, skip for visitors who turn on reduce motion, and never block clicks.
+   When the client can show widgets, offer a live preview of these choices before saving them.
+9. **Footer**: the page always shows "© year Name". Ask whether to keep "Made with the Links plugin" after it (*Choices*: Keep it (Recommended), Remove it) and whether they want a custom line above it.
+10. **Click tracking**. *Choices*: Count clicks with Cloudflare (Recommended), No tracking. Explain in two sentences: clicks go through short `/go/` links on their own domain, which count the click and pass the visitor on; no cookies or IP addresses are stored. Tracking needs Cloudflare (free plan is fine); GitHub Pages and other static hosts work with no tracking.
+11. **Tag outgoing links** (only if tracking is on). *Choices*: No (Recommended), Yes. Yes adds `utm_source=<their page address>` so their own sites' analytics see visits from this page.
 
 ## Choosing colors
 

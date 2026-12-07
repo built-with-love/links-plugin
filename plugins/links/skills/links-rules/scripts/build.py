@@ -66,7 +66,38 @@ SOCIAL = {
 QR_ICON = '<path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm2 2h2v2h-2zm-6 2h2v2h-2zm4 0h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2z"/>'
 
 # ---------- color math ----------
-LIGHT_CARD, DARK_CARD, DARK_BG = "#fffdf9", "#1c1b19", "#141413"
+# Background presets: (light bg, light card, light line, light muted, dark bg, dark card, dark line, dark muted)
+BACKGROUNDS = {
+    "cream":      ("#f6f3ee", "#fffdf9", "#e2ddd4", "#6b6760", "#141413", "#1c1b19", "#2c2a27", "#a19c93"),
+    "sage":       ("#eef1ec", "#fbfcfa", "#dbe1d8", "#5c645e", "#121614", "#1a201c", "#28302b", "#a2aba4"),
+    "eucalyptus": ("#e8ede9", "#f8faf8", "#d3dbd5", "#59615b", "#111513", "#192019", "#27302a", "#a0a9a2"),
+    "lichen":     ("#e6eae3", "#f7f9f5", "#d2d8cd", "#585f55", "#131611", "#1b1f18", "#2a3026", "#a1a89d"),
+    "cool-grey":  ("#eef0f2", "#fbfcfd", "#dde1e6", "#5b616a", "#121417", "#1a1d21", "#2a2e34", "#a3aab3"),
+    "warm-grey":  ("#f0eeeb", "#fcfbf9", "#e1ddd7", "#625e59", "#151413", "#1d1c1a", "#2e2b28", "#a8a39c"),
+}
+FONT_WEIGHTS = {  # Google Fonts families and the weights the template uses
+    "Fraunces": "opsz,wght@9..144,500;9..144,600",
+    "Fredericka the Great": None,
+    "IBM Plex Serif": "wght@500;600",
+    "Instrument Serif": None,
+    "Playfair Display": "wght@500;600",
+    "Sora": "wght@500;600",
+    "Inter": "wght@400;500;600",
+}
+SERIF_FALLBACK = "Georgia,serif"
+SANS_FALLBACK = "system-ui,-apple-system,Segoe UI,Roboto,sans-serif"
+LIGHT_BG, LIGHT_CARD, DARK_CARD, DARK_BG = "#f6f3ee", "#fffdf9", "#1c1b19", "#141413"
+
+def font_stack(name):
+    sans = name in ("Inter", "Sora")
+    return f'"{name}",{SANS_FALLBACK if sans else SERIF_FALLBACK}'
+
+def font_link(names):
+    fams = []
+    for n in dict.fromkeys(names):
+        w = FONT_WEIGHTS.get(n, "wght@400;600")
+        fams.append("family=" + n.replace(" ", "+") + (f":{w}" if w else ""))
+    return "https://fonts.googleapis.com/css2?" + "&".join(fams) + "&display=swap"
 
 def rgb(h):
     h = h.lstrip("#")
@@ -102,7 +133,8 @@ def nudge(color, bg, toward, target=4.5):
 
 def section_colors(sec):
     accent = sec["accent"]
-    light = nudge(accent, LIGHT_CARD, "#000000")
+    # Text in the accent color sits on cards and on the page background, so it must read on both.
+    light = nudge(nudge(accent, LIGHT_CARD, "#000000"), LIGHT_BG, "#000000")
     light_soft = sec.get("accentSoft") or mix(light, "#ffffff", 0.88)
     # Text sits on the tint too (tags, notes), so the shade must read on both.
     for _ in range(20):
@@ -110,7 +142,7 @@ def section_colors(sec):
             break
         light = mix(light, "#000000", 0.05)
         light_soft = sec.get("accentSoft") or mix(light, "#ffffff", 0.88)
-    dark = sec.get("accentDark") or nudge(accent, DARK_CARD, "#ffffff")
+    dark = sec.get("accentDark") or nudge(nudge(accent, DARK_CARD, "#ffffff"), DARK_BG, "#ffffff")
     dark_soft = sec.get("accentSoftDark") or mix(dark, DARK_BG, 0.82)
     if not sec.get("accentDark"):
         for _ in range(20):
@@ -163,6 +195,19 @@ def build(cfg, out, preview=False, base_dir="."):
     if errs:
         sys.exit("links.json problems:\n- " + "\n- ".join(errs))
 
+    global LIGHT_BG, LIGHT_CARD, DARK_BG, DARK_CARD
+    theme = cfg.get("theme", {})
+    bgname = theme.get("background", "cream")
+    if bgname not in BACKGROUNDS:
+        sys.exit(f"theme.background must be one of: {', '.join(BACKGROUNDS)}")
+    BG = BACKGROUNDS[bgname]
+    LIGHT_BG, LIGHT_CARD, DARK_BG, DARK_CARD = BG[0], BG[1], BG[4], BG[5]
+    name_font = theme.get("nameFont", "Fraunces")
+    head_font = theme.get("headingFont", name_font)
+    head_style = theme.get("headingStyle", "label")  # label: small caps with a color dot; title: larger serif
+    head_color = theme.get("headingColor", "ink")    # ink or accent
+    animations = bool(theme.get("animations", False))
+
     site, prof = cfg["site"], cfg["profile"]
     tracking = cfg.get("tracking", {}).get("mode", "cloudflare") == "cloudflare" and not preview
     utm = cfg.get("tracking", {}).get("utmSource")
@@ -189,6 +234,7 @@ def build(cfg, out, preview=False, base_dir="."):
     NEW_TAB = '<span class="sr-only"> (opens in new tab)</span>'
 
     # sections
+    featured = []
     secs_html, css_vars_l, css_vars_d = [], [], []
     for i, sec in enumerate(cfg["sections"]):
         c = section_colors(sec)
@@ -208,11 +254,15 @@ def build(cfg, out, preview=False, base_dir="."):
                 tgt = ' target="_blank" rel="noopener"' if ext else ""
                 tag = f' <span class="tag">{E(it["tag"])}</span>' if it.get("tag") else ""
                 sub = f'<span class="s">{inline(it["subtitle"])}</span>' if it.get("subtitle") else ""
-                feat = " feature" if it.get("feature") else ""
+                fv = it.get("feature")
+                feat = " feature-card" if fv == "card" else (" feature" if fv else "")
+                if fv:
+                    featured.append(it["title"])
+                blurb = f'<span class="b">{inline(it["blurb"])}</span>' if fv == "card" and it.get("blurb") else ""
                 icon = ICONS.get(it.get("icon", "link"), ICONS["link"])
                 parts.append(
                     f'<a class="link{feat}" href="{E(h)}"{tgt}><span class="ico" aria-hidden="true">{svg(icon)}</span>'
-                    f'<span class="txt"><span class="t">{E(it["title"])}{tag}</span>{sub}</span>'
+                    f'<span class="txt"><span class="t">{E(it["title"])}{tag}</span>{sub}{blurb}</span>'
                     f'<span class="arrow" aria-hidden="true">→</span>{NEW_TAB if ext else ""}</a>')
             elif kind == "chips":
                 chips = []
@@ -283,6 +333,19 @@ def build(cfg, out, preview=False, base_dir="."):
     segno.make(qr_url, error="m").save(buf, kind="svg", border=4, xmldecl=False, svgns=True, nl=False, dark="#000", light="#fff", omitsize=True)
     qr_svg = buf.getvalue().decode().replace("<svg ", f'<svg class="qr" role="img" aria-label="QR code for {E(site["url"])}" shape-rendering="crispEdges" ', 1)
 
+    # footer: optional custom line, then copyright and the plugin credit (on unless "credit": false)
+    import datetime
+    foot = []
+    if cfg.get("footer"):
+        foot.append(f'<p>{inline(cfg["footer"])}</p>')
+    bits = [f'© {datetime.date.today().year} {E(prof["name"])}']
+    if cfg.get("credit", True):
+        credit = {"title": "Made with the Links plugin", "url": "https://getlinks.kevinsegedi.com/?src=footer", "slug": "made-with-links"}
+        h, _ = a_attrs(credit, credit["title"])
+        bits.append(f'<a href="{E(h)}" target="_blank" rel="noopener">Made with the Links plugin{NEW_TAB}</a>')
+    foot.append("<p>" + " · ".join(bits) + "</p>")
+    footer_html = "<footer>" + "".join(foot) + "</footer>"
+
     tpl = open(TEMPLATE, encoding="utf-8").read()
     title = site.get("title") or f'{prof["name"]} | Links'
     desc = site.get("description", "")
@@ -303,8 +366,20 @@ def build(cfg, out, preview=False, base_dir="."):
             .replace("{{BIO}}", bio_html)
             .replace("{{SOCIAL}}", f'<nav class="social" aria-label="Social profiles">{"".join(soc)}</nav>' if soc else "")
             .replace("{{SECTIONS}}", "".join(secs_html))
-            .replace("{{FOOTER}}", f'<footer>{inline(cfg["footer"])}</footer>' if cfg.get("footer") else "")
-            .replace("{{TRACKING}}", "true" if tracking else "false"))
+            .replace("{{FOOTER}}", footer_html)
+            .replace("{{TRACKING}}", "true" if tracking else "false")
+            .replace("{{FONT_LINK}}", E(font_link([name_font, head_font, "Inter"])))
+            .replace("{{NAME_FONT}}", font_stack(name_font))
+            .replace("{{HEAD_FONT}}", font_stack(head_font))
+            .replace("{{BG_LIGHT}}", f"--bg:{BG[0]};--card:{BG[1]};--line:{BG[2]};--muted:{BG[3]};")
+            .replace("{{BG_DARK}}", f"--bg:{BG[4]};--card:{BG[5]};--line:{BG[6]};--muted:{BG[7]};")
+            .replace("{{BODY_CLASS}}", " ".join(c for c in [f"h-{head_style}", "h-accent" if head_color == "accent" else ""] if c))
+            .replace("{{HTML_CLASS}}", "anim" if animations else "")
+            .replace("{{NAME_WEIGHT}}", "400" if FONT_WEIGHTS.get(name_font, "x") is None else "600")
+            .replace("{{GSAP}}", '<script src="js/gsap.min.js" defer></script>' if animations else ""))
+    if animations:
+        os.makedirs(os.path.join(out, "js"), exist_ok=True)
+        shutil.copy(os.path.join(HERE, "..", "references", "vendor", "gsap.min.js"), os.path.join(out, "js", "gsap.min.js"))
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
     with open(os.path.join(out, "go.json"), "w", encoding="utf-8") as f:
@@ -319,6 +394,8 @@ def build(cfg, out, preview=False, base_dir="."):
         if c["adjusted_dark"]:
             notes.append(f"dark mode uses {c['dark']}")
         print(f"- {title_}: {accent}" + (f" ({'; '.join(notes)})" if notes else ""))
+    if len(featured) > 2:
+        print(f"Note: {len(featured)} links are featured ({', '.join(featured)}). One or two stands out best.")
     if not tracking:
         print("Click tracking is off in this build (direct links).")
 

@@ -33,7 +33,16 @@
     }
   ],
   "tracking": { "mode": "cloudflare", "utmSource": "links.example.com" },
-  "footer": ""
+  "theme": {
+    "background": "cool-grey",
+    "nameFont": "Fredericka the Great",
+    "headingFont": "IBM Plex Serif",
+    "headingStyle": "title",
+    "headingColor": "accent",
+    "animations": true
+  },
+  "footer": "",
+  "credit": true
 }
 ```
 
@@ -57,7 +66,10 @@
 - `accent` (required): 6-digit hex. The builder derives the light tint, a readable text shade and a dark-mode shade.
 - `accentDark`, `accentSoft`, `accentSoftDark`: optional overrides for those derived colors.
 - `items`, in order:
-  - link (default): `title`, `url` (required); `subtitle`, `icon`, `tag` (small pill, like "New"), `feature` (accent border), `slug`.
+  - link (default): `title`, `url` (required); `subtitle`, `icon`, `tag` (small pill, like "New"), `feature`, `blurb`, `slug`.
+    - `feature: true` gives the card a permanent accent border.
+    - `feature: "card"` makes a larger tinted card that can carry a `blurb` (one or two sentences). Put it first in its section.
+    - Feature one or two links per page at most; the builder warns past two.
   - `group`: a small heading that starts a sub-group, like "Lab & Notebook".
   - `chips`: a row of small pill buttons; `items` is a list of `{title, url, slug}`.
   - `note`: a highlighted line with an icon; `text` allows `**bold**`.
@@ -70,4 +82,14 @@
 - `mode`: `cloudflare` (default) sends links through `/go/<slug>` for counting; `none` writes direct links.
 - `utmSource`: optional. When set, outgoing links get `utm_source=<value>&utm_medium=links`, plus `utm_campaign=<src>` when the visitor arrived with a `?src=` tag. Links that already have `utm_source` are left alone.
 
-**footer**: optional one line under the sections; allows `**bold**`.
+**theme** (all optional; leaving it out keeps the original look)
+- `background`: `cream` (default), `sage`, `eucalyptus`, `lichen`, `cool-grey`, `warm-grey`. Each has matching light and dark mode colors.
+- `nameFont`: font for the name. `Fraunces` (default), `Fredericka the Great`, `IBM Plex Serif`, `Instrument Serif`, `Playfair Display`, `Sora`, `Inter`. Fredericka the Great is decorative: use it for the name only.
+- `headingFont`: font for section headings, group labels and the monogram. Defaults to `nameFont`; set it when the name font is decorative.
+- `headingStyle`: `label` (default: small uppercase with a color dot) or `title` (larger heading in `headingFont`, no dot).
+- `headingColor`: `ink` (default) or `accent` (each heading in its section's color; the builder keeps it readable).
+- `animations`: `true` adds a short entrance, a springier QR flip and one pulse on the first "New" tag, using GSAP (bundled, about 25 KB compressed, loaded after the page). Visitors with reduce motion turned on, or without JavaScript, see the page without animation.
+
+**footer**: optional custom line above the copyright, such as "Booking for spring"; allows `**bold**`.
+
+**credit**: `true` (default) adds "Made with the Links plugin" after the copyright line; `false` removes it. The copyright line (© year and name) is always shown.

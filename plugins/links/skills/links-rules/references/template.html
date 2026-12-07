@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="{{HTML_CLASS}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,10 +11,12 @@
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="{{FONT_LINK}}" rel="stylesheet">
+<script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.remove('anim')}catch(e){}</script>
+<noscript><style>.anim header>*,.anim .sec>*{opacity:1!important}</style></noscript>
 <style>
-  :root{--bg:#f6f3ee;--ink:#1d1d1f;--muted:#6b6760;--line:#e2ddd4;--card:#fffdf9;{{VARS_LIGHT}}}
-  @media (prefers-color-scheme: dark){:root{--bg:#141413;--ink:#f1eee8;--muted:#a19c93;--line:#2c2a27;--card:#1c1b19;{{VARS_DARK}}}}
+  :root{{{BG_LIGHT}}--ink:#1d1d1f;--name-font:{{NAME_FONT}};--head-font:{{HEAD_FONT}};{{VARS_LIGHT}}}
+  @media (prefers-color-scheme: dark){:root{{{BG_DARK}}--ink:#f1eee8;{{VARS_DARK}}}}
   *{box-sizing:border-box}
   html,body{margin:0}
   body{background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
@@ -31,7 +33,7 @@
   .avatar.flipped .card{transform:rotateY(180deg)}
   .avatar .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
   .avatar .front{border-radius:50%;overflow:hidden;background:linear-gradient(135deg,{{GRAD}});display:grid;place-items:center;
-    color:#fff;font:600 34px/1 Fraunces,Georgia,serif;letter-spacing:.02em;border:3px solid var(--card);box-shadow:0 2px 12px rgba(0,0,0,.08)}
+    color:#fff;font:600 34px/1 var(--head-font);letter-spacing:.02em;border:3px solid var(--card);box-shadow:0 2px 12px rgba(0,0,0,.08)}
   .avatar .front img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .avatar .back{transform:rotateY(180deg);background:#fff;border-radius:18px;padding:10px;box-shadow:0 4px 20px rgba(0,0,0,.18)}
   .avatar .back .qr{width:100%;height:100%;display:block}
@@ -41,7 +43,7 @@
   .avatar.flipped .hint{opacity:0}
   .qr-note{font-size:13px;color:var(--muted);margin:-6px 0 14px;min-height:1em}
 
-  h1{font:600 clamp(30px,5vw,40px)/1.1 Fraunces,Georgia,serif;margin:0 0 8px;letter-spacing:-.01em}
+  h1{font:{{NAME_WEIGHT}} clamp(32px,5.5vw,44px)/1.1 var(--name-font);margin:0 0 8px;letter-spacing:-.01em}
   .bio{color:var(--muted);margin:0}
   @media (max-width:760px){.bio .sep{display:none}.bio .bl{display:block}}
   .social{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:18px}
@@ -75,11 +77,26 @@
   .chips a:hover{border-color:var(--accent);color:var(--accent)}
   .note{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--soft);font-size:14px;margin-top:22px}
   .note svg{flex:0 0 20px;width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+  .h-title .sec h2{font:600 clamp(22px,2.4vw,26px)/1.2 var(--head-font);letter-spacing:0;text-transform:none;margin:0 0 4px}
+  .h-title .sec h2::before{display:none}
+  .h-title .group{font:500 17px/1.3 var(--head-font);letter-spacing:0;text-transform:none;color:var(--muted);margin:24px 0 10px}
+  .h-accent .sec h2{color:var(--accent)}
+  .anim header>*,.anim .sec>*{opacity:0}
+  .feature-card{padding:18px;align-items:flex-start;background:var(--soft);border-color:var(--accent);border-width:1.5px}
+  .feature-card .ico{flex-basis:46px;height:46px;background:var(--card)}
+  .feature-card .t{font-size:17px}
+  .feature-card .s{color:var(--ink)}
+  .feature-card .b{display:block;font-size:14px;line-height:1.45;margin-top:6px;color:var(--ink)}
+  .feature-card .arrow{align-self:center}
+  .feature-card .tag{background:var(--card)}
   footer{text-align:center;color:var(--muted);font-size:13px;margin-top:56px}
+  footer p{margin:4px 0}
+  footer a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+  footer a:hover{text-decoration-color:currentColor}
   @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
-<body>
+<body class="{{BODY_CLASS}}">
 <div class="wrap">
   <header>
     <button type="button" class="avatar" id="avatar" aria-pressed="false" aria-label="Show QR code for this page">
@@ -97,11 +114,18 @@
   <main class="cols">{{SECTIONS}}</main>
   {{FOOTER}}
 </div>
+{{GSAP}}
 <script>
 (function(){
   var TRACK={{TRACKING}};
   var b=document.getElementById('avatar'),note=document.getElementById('qr-note');
+  var card=b.querySelector('.card');
   function set(on){
+    if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      card.style.transition='none';b.style.transition='none';
+      gsap.to(card,{rotationY:on?180:0,duration:.7,ease:'back.out(1.4)'});
+      gsap.to(b,{width:on?220:104,height:on?220:104,duration:.45,ease:'power2.out'});
+    }
     b.classList.toggle('flipped',on);
     b.setAttribute('aria-pressed',on?'true':'false');
     b.setAttribute('aria-label',on?'Hide QR code':'Show QR code for this page');
@@ -113,6 +137,21 @@
   b.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
   b.addEventListener('touchend',function(e){if(x0===null)return;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
     if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)){swiped=true;set(!b.classList.contains('flipped'));setTimeout(function(){swiped=false},400)}},{passive:true});
+  var root=document.documentElement;
+  function reveal(){root.classList.remove('anim')}
+  if(root.classList.contains('anim')){
+    var fallback=setTimeout(reveal,2500);
+    window.addEventListener('load',function(){
+      if(!window.gsap){reveal();return}
+      clearTimeout(fallback);
+      var tl=gsap.timeline({onComplete:function(){reveal();gsap.set('header>*,.sec>*',{clearProps:'all'})}});
+      tl.fromTo('#avatar',{opacity:0,scale:.4},{opacity:1,scale:1,duration:.6,ease:'back.out(1.8)'})
+        .fromTo('header>*:not(#avatar)',{opacity:0,y:14},{opacity:1,y:0,duration:.45,stagger:.08,ease:'power2.out'},'-=.3')
+        .fromTo('.sec>*',{opacity:0,y:16},{opacity:1,y:0,duration:.45,stagger:.04,ease:'power3.out'},'-=.25');
+      var tag=document.querySelector('.tag');
+      if(tag)gsap.fromTo(tag,{scale:1},{scale:1.18,duration:.18,yoyo:true,repeat:3,ease:'power1.inOut',delay:tl.duration()+.8});
+    });
+  }
   if(!TRACK)return;
   var src='';
   try{var q=new URLSearchParams(location.search).get('src');if(q){src=q.slice(0,40);sessionStorage.setItem('src',src)}else{src=sessionStorage.getItem('src')||''}}catch(e){}
