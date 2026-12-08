@@ -300,12 +300,13 @@ def build(cfg, out, preview=False, base_dir="."):
     for j, line in enumerate(lines):
         txt = " · ".join(E(x) for x in line) if isinstance(line, list) else E(line)
         if j == 0:
-            bio_parts.append(txt)
+            bio_parts.append(f'<span class="b0">{txt}</span>')
         else:
             bio_parts.append(f'<span class="sep"> · </span><span class="bl">{txt}</span>')
     bio_html = f'<p class="bio">{"".join(bio_parts)}</p>' if bio_parts else ""
 
-    # avatar
+    # avatar (profile.avatarSize in px, 80 to 160, default 104)
+    avatar_px = max(80, min(160, int(prof.get("avatarSize", 104))))
     os.makedirs(out, exist_ok=True)
     photo_html = ""
     if prof.get("photo"):
@@ -321,7 +322,8 @@ def build(cfg, out, preview=False, base_dir="."):
                 w, h = im.size
                 s = min(w, h)
                 im = im.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s))
-            im.resize((420, 420), Image.LANCZOS).save(os.path.join(out, "avatar.jpg"), quality=85, optimize=True, progressive=True)
+            px = max(420, avatar_px * 3)
+            im.resize((px, px), Image.LANCZOS).save(os.path.join(out, "avatar.jpg"), quality=90, optimize=True, progressive=True)
             photo_html = '<img src="avatar.jpg" alt="">'
         else:
             print(f"warning: photo {src} not found; using the monogram", file=sys.stderr)
@@ -364,6 +366,7 @@ def build(cfg, out, preview=False, base_dir="."):
             .replace("{{MONO}}", mono)
             .replace("{{PHOTO}}", photo_html)
             .replace("{{QR}}", qr_svg)
+            .replace("{{AVATAR}}", str(avatar_px))
             .replace("{{QR_ICON}}", svg(QR_ICON))
             .replace("{{NAME}}", E(prof["name"]))
             .replace("{{BIO}}", bio_html)

@@ -25,7 +25,7 @@
   header{text-align:center;margin-bottom:44px}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
-  .avatar{position:relative;display:block;margin:0 auto 18px;width:104px;height:104px;padding:0;border:0;background:none;
+  .avatar{position:relative;display:block;margin:0 auto 18px;width:{{AVATAR}}px;height:{{AVATAR}}px;padding:0;border:0;background:none;
     cursor:pointer;perspective:700px;-webkit-tap-highlight-color:transparent;touch-action:pan-y;transition:width .35s ease,height .35s ease}
   .avatar.flipped{width:220px;height:220px}
   .avatar:focus-visible{outline:2px solid var(--ink);outline-offset:6px;border-radius:24px}
@@ -45,6 +45,8 @@
 
   h1{font:{{NAME_WEIGHT}} clamp(32px,5.5vw,44px)/1.1 var(--name-font);margin:0 0 8px;letter-spacing:-.01em}
   .bio{color:var(--muted);margin:0}
+  @media (max-width:760px){.bio .b0,.bio .bl{white-space:nowrap}}
+  @media (max-width:400px){.bio{font-size:clamp(13px,3.9vw,15px)}}
   @media (max-width:760px){.bio .sep{display:none}.bio .bl{display:block}}
   .social{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:18px}
   .social a{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);transition:transform .15s,border-color .15s}

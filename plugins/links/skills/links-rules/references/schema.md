@@ -55,7 +55,8 @@
 **profile**
 - `name` (required).
 - `monogram`: 1 to 3 letters shown until there's a photo. Defaults to initials.
-- `photo`: path to the user's photo, relative to `links.json`. Cropped to a square and saved as `site/avatar.jpg` (420px).
+- `photo`: path to the user's photo, relative to `links.json`. Cropped to a square and saved as `site/avatar.jpg` (three times the shown size, at least 420px).
+- `avatarSize`: optional size of the round photo in pixels, 80 to 160. Defaults to 104. Larger suits detailed images such as line art.
 - `photoCrop`: optional square crop in pixels `{x, y, size}`. Without it the builder takes the center square. For a portrait-shaped photo, set it so the face is centered.
 - `bioLines`: a list of lines; each line is a list of short phrases. Desktop shows everything on one row joined by " · ". Phones start a new row for each line. A single string in `bio` also works.
 
