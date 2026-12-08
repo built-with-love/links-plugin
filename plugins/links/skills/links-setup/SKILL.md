@@ -11,6 +11,7 @@ Interview the user, write `links.json`, then hand off to links-build. Read the `
 
 ## Before the first question
 
+0. Show this notice once, word for word, before anything else: "Heads up: Links is free and provided as is, with no guarantees. Use it at your own risk. You're responsible for your page, your domain and your Cloudflare and GitHub accounts. The full disclaimer is in the plugin's README." Then carry on. Do not ask the user to accept it.
 1. Ask where the project should live (*Choices*: A new folder here (Recommended), A GitHub repo I'll name, A folder on my computer). If `links.json` already exists there, ask whether to update it (run links-update instead) or start over.
 2. If the user has an existing links page (on another link-in-bio site, or their own site), ask for its address and read it with a web fetch. Use what's there to pre-fill the answers below and say what you found. Ask them to confirm instead of retyping.
 3. Explain once: "Say *skip* for anything you want to leave for later."

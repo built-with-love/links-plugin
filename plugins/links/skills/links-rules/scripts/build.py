@@ -83,7 +83,7 @@ FONT_WEIGHTS = {  # Google Fonts families and the weights the template uses
     "Playfair Display": "wght@500;600",
     "Sora": "wght@500;600",
     "Inter": "wght@400;500;600",
-    "Edu AU VIC WA NT Dots": "wght@700",  # the Links wordmark in the footer credit
+    "Londrina Solid": "wght@300",  # the Links wordmark in the footer credit
 }
 SERIF_FALLBACK = "Georgia,serif"
 SANS_FALLBACK = "system-ui,-apple-system,Segoe UI,Roboto,sans-serif"
@@ -371,7 +371,7 @@ def build(cfg, out, preview=False, base_dir="."):
             .replace("{{SECTIONS}}", "".join(secs_html))
             .replace("{{FOOTER}}", footer_html)
             .replace("{{TRACKING}}", "true" if tracking else "false")
-            .replace("{{FONT_LINK}}", E(font_link([name_font, head_font, "Inter"] + (["Edu AU VIC WA NT Dots"] if cfg.get("credit", True) else []))))
+            .replace("{{FONT_LINK}}", E(font_link([name_font, head_font, "Inter"] + (["Londrina Solid"] if cfg.get("credit", True) else []))))
             .replace("{{NAME_FONT}}", font_stack(name_font))
             .replace("{{HEAD_FONT}}", font_stack(head_font))
             .replace("{{BG_LIGHT}}", f"--bg:{BG[0]};--card:{BG[1]};--line:{BG[2]};--muted:{BG[3]};")

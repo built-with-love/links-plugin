@@ -78,6 +78,14 @@ Kevin offers paid setup: building your page with you, connecting your domain, an
 
 Open an issue at [github.com/built-with-love/links-plugin/issues](https://github.com/built-with-love/links-plugin/issues).
 
+## Disclaimer
+
+Links is provided "as is", without warranties of any kind, express or implied, including fitness for a particular purpose. Use it at your own risk.
+
+You are responsible for your links page and everything on it, your domain, your Cloudflare and GitHub accounts and any charges on them, and for following the laws and platform rules that apply to you, including privacy rules. Check the page before you publish it and keep your own backups.
+
+Kevin Segedi is not liable for any loss, damage, downtime, lost data or costs that come from using the plugin or the pages it builds. The CC BY-NC 4.0 license's disclaimer of warranties and limitation of liability (Section 5) also applies.
+
 ## License
 
 [CC BY-NC 4.0](LICENSE). Free to use and adapt for non-commercial purposes, with credit to Kevin Segedi.
