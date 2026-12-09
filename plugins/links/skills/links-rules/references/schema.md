@@ -51,6 +51,8 @@
 **site**
 - `url` (required): the page's final https address. The QR code points here.
 - `title`, `description`: browser tab and link-preview text.
+- `favicon`: optional path to the browser-tab icon (SVG or a square PNG). Defaults to the Links logo.
+- `ogImage`: optional path to the link-preview image shown when the page is shared on LinkedIn, Slack or iMessage. It's cropped to 1200 × 627. Without one, the build makes one from the photo, name and bio.
 
 **profile**
 - `name` (required).

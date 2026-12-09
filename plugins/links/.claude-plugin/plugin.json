@@ -1,6 +1,6 @@
 {
   "name": "links",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Build your own multi-section links page (a self-hosted link-in-bio page) with Claude: your sections and colors, a photo that flips to a QR code, click counts by link and by where visitors came from, and tagged share links. You own the page, the domain and the data.",
   "author": {
     "name": "Kevin Segedi",

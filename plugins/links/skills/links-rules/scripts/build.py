@@ -191,6 +191,82 @@ def validate(cfg):
     return errs
 
 # ---------- build ----------
+def icons_and_preview(cfg, prof, site, out, base_dir, bio_lines, accent, photo_ok):
+    """Tab icon (site.favicon, default the Links logo) and a 1200x627 link preview
+    image (site.ogImage, or one made from the photo, name and bio)."""
+    from PIL import Image, ImageDraw, ImageFont
+    import shutil
+    ref = os.path.join(HERE, "..", "references")
+    tags = []
+    fav = site.get("favicon")
+    if fav and os.path.exists(os.path.join(base_dir, fav)):
+        src = os.path.join(base_dir, fav)
+        if src.lower().endswith(".svg"):
+            shutil.copy(src, os.path.join(out, "favicon.svg"))
+            shutil.copy(os.path.join(ref, "favicon-180.png"), os.path.join(out, "apple-touch-icon.png"))
+        else:
+            im = Image.open(src).convert("RGBA")
+            s = min(im.size); im = im.crop(((im.width - s) // 2, (im.height - s) // 2, (im.width - s) // 2 + s, (im.height - s) // 2 + s))
+            im.resize((180, 180), Image.LANCZOS).save(os.path.join(out, "apple-touch-icon.png"))
+            im.resize((64, 64), Image.LANCZOS).save(os.path.join(out, "favicon.png"))
+    else:
+        shutil.copy(os.path.join(ref, "favicon.svg"), os.path.join(out, "favicon.svg"))
+        shutil.copy(os.path.join(ref, "favicon-180.png"), os.path.join(out, "apple-touch-icon.png"))
+    if os.path.exists(os.path.join(out, "favicon.svg")):
+        tags.append('<link rel="icon" href="favicon.svg" type="image/svg+xml">')
+    if os.path.exists(os.path.join(out, "favicon.png")):
+        tags.append('<link rel="icon" href="favicon.png" type="image/png">')
+    tags.append('<link rel="apple-touch-icon" href="apple-touch-icon.png">')
+
+    W, H = 1200, 627
+    og_src = site.get("ogImage")
+    if og_src and os.path.exists(os.path.join(base_dir, og_src)):
+        im = Image.open(os.path.join(base_dir, og_src)).convert("RGB")
+        r = max(W / im.width, H / im.height)
+        im = im.resize((round(im.width * r), round(im.height * r)), Image.LANCZOS)
+        x, y = (im.width - W) // 2, (im.height - H) // 2
+        im.crop((x, y, x + W, y + H)).save(os.path.join(out, "og.png"), optimize=True)
+    else:
+        fonts = os.path.join(ref, "vendor", "fonts")
+        bold = ImageFont.truetype(os.path.join(fonts, "inter-latin-600-normal.woff2"), 62)
+        reg = ImageFont.truetype(os.path.join(fonts, "inter-latin-400-normal.woff2"), 30)
+        url_f = ImageFont.truetype(os.path.join(fonts, "inter-latin-600-normal.woff2"), 30)
+        img = Image.new("RGB", (W, H), LIGHT_BG)
+        d = ImageDraw.Draw(img)
+        x0 = 90
+        if photo_ok:
+            av = Image.open(os.path.join(out, "avatar.jpg")).convert("RGB").resize((360, 360), Image.LANCZOS)
+            m = Image.new("L", (1440, 1440), 0); ImageDraw.Draw(m).ellipse((0, 0, 1439, 1439), fill=255); m = m.resize((360, 360), Image.LANCZOS)
+            img.paste(av, (90, (H - 360) // 2), m)
+            x0 = 510
+        maxw = W - x0 - 80
+        def wrap(text, font):
+            words, out_lines, cur = text.split(), [], ""
+            for w in words:
+                t = (cur + " " + w).strip()
+                if d.textlength(t, font=font) <= maxw: cur = t
+                else: out_lines.append(cur); cur = w
+            if cur: out_lines.append(cur)
+            return out_lines
+        name_lines = wrap(prof["name"], bold)
+        bio = " · ".join(" · ".join(l) if isinstance(l, list) else l for l in bio_lines)
+        bio_lines_w = wrap(bio, reg)[:3]
+        host = site["url"].split("//", 1)[-1].rstrip("/")
+        h = len(name_lines) * 74 + 18 + len(bio_lines_w) * 42 + 30 + 36
+        y = (H - h) // 2
+        for t in name_lines: d.text((x0, y), t, font=bold, fill="#1d1d1f"); y += 74
+        y += 18
+        for t in bio_lines_w: d.text((x0, y), t, font=reg, fill="#4b5159"); y += 42
+        y += 30
+        d.text((x0, y), host, font=url_f, fill=accent)
+        img.save(os.path.join(out, "og.png"), optimize=True)
+    og = site["url"].rstrip("/") + "/og.png"
+    tags += [f'<meta property="og:image" content="{E(og)}">', '<meta property="og:image:width" content="1200">',
+             '<meta property="og:image:height" content="627">', f'<meta property="og:image:alt" content="{E(prof["name"])}">',
+             '<meta name="twitter:card" content="summary_large_image">']
+    return "\n".join(tags)
+
+
 def build(cfg, out, preview=False, base_dir="."):
     errs = validate(cfg)
     if errs:
@@ -330,6 +406,9 @@ def build(cfg, out, preview=False, base_dir="."):
     mono = E(prof.get("monogram") or "".join(w[0] for w in prof["name"].split()[:2]).upper())
     grad = ",".join(section_colors(s)["light"] for s in cfg["sections"][:2]) if n > 1 else f"{section_colors(cfg['sections'][0])['light']},{section_colors(cfg['sections'][0])['light']}"
 
+    # tab icon and link preview image
+    head_extra = icons_and_preview(cfg, prof, site, out, base_dir, bio_lines=lines, accent=section_colors(cfg["sections"][0])["light"], photo_ok=bool(photo_html))
+
     # QR (always black on white so cameras can read it)
     qr_url = site["url"].rstrip("/") + "/" + ("?src=qr" if tracking else "")
     buf = io.BytesIO()
@@ -358,6 +437,7 @@ def build(cfg, out, preview=False, base_dir="."):
             .replace("{{TITLE}}", E(title))
             .replace("{{DESC}}", E(desc))
             .replace("{{URL}}", E(site["url"]))
+            .replace("{{HEAD_EXTRA}}", head_extra)
             .replace("{{VARS_LIGHT}}", "".join(css_vars_l))
             .replace("{{VARS_DARK}}", "".join(css_vars_d))
             .replace("{{COLS}}", cols)
